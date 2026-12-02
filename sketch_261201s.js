@@ -8,7 +8,7 @@ let musicPlaying = false;
 // ⚠️ 注意：请确保这句路径是对的。
 // 如果音乐在根目录，请改成 'merry_christmas.mp3'
 // 如果音乐在 data 文件夹里，保持 'data/merry_christmas.mp3'
-let musicFileName = 'merry_christmas.mp3'; 
+let musicFileName = 'merry_christmas.m4a'; 
 
 function preload() {
   // 在页面加载时预加载背景音乐，更流畅
