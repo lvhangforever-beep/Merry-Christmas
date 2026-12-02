@@ -4,9 +4,8 @@ let bgSparkles = [];
 let particles = [];
 
 let bgm;
-let musicPlaying = false;
-// 强烈建议确认你的音乐文件在 data 文件夹里，并且叫这个名字（注意空格）
-let musicFileName ='merry_christmas.m4a'; 
+let musicFileName = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+
 
 function preload() {
   // 暂时把音乐加载移到点击事件里，防止加载失败卡死画布
