@@ -87,22 +87,39 @@ function draw() {
 }
 
 function mousePressed() {
-  // 暂时只保留点击爆出星光的效果，去掉音频加载
+  // 防止 p5.sound 没加载好报错
+  if (typeof userStartAudio === 'function') {
+    userStartAudio();
+  }
+
+  // 加载并播放背景音乐（放在点击事件里，加载失败也不会卡死画面）
+  // 注意：这里的 'bgm.mp3' 必须和你传到 GitHub 上的文件名字一模一样！
+  if (!bgm) {
+    console.log("正在尝试加载音乐...");
+    bgm = loadSound('bgm.mp3', 
+      () => { 
+        console.log("音乐加载成功！");
+        bgm.setVolume(0.5); // 设置音量 50%
+        bgm.loop();         // 循环播放
+        musicPlaying = true;
+      },
+      () => { 
+        console.error("音乐加载失败！请检查 'bgm.mp3' 是否在仓库根目录。"); 
+      }
+    );
+  } else if (bgm.isLoaded() && !bgm.isPlaying()) {
+    // 如果音乐已经加载过但暂停了，点击恢复播放
+    bgm.loop();
+    musicPlaying = true;
+  }
+
+  // 爆出星光粒子
   for (let i = 0; i < 30; i++) {
     particles.push(new Particle(mouseX, mouseY));
   }
+  
   return false;
 }
-
-// ========== 绘图函数部分 (完整保留) ==========
-function drawBackgroundSparkles() {
-  noStroke();
-  for (let s of bgSparkles) {
-    let glow = map(sin(frameCount * 0.05 + s.phase), -1, 1, 0.3, 1);
-    fill(255, 213, 79, 100 * glow); 
-    circle(s.x, s.y, s.size * (1 + glow));
-    fill(255, 255, 255); 
-    circle(s.x, s.y, s.size * 0.5);
   }
 }
 
