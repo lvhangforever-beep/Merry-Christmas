@@ -2,13 +2,20 @@ let snowflakes = [];
 let ornaments = [];
 let bgSparkles = [];
 let particles = [];
-
 let bgm;
-let musicFileName = 'merry_christmas.m4a';
+let musicPlaying = false;
 
+// ⚠️ 注意：请确保这句路径是对的。
+// 如果音乐在根目录，请改成 'merry_christmas.mp3'
+// 如果音乐在 data 文件夹里，保持 'data/merry_christmas.mp3'
+let musicFileName = 'data/merry_christmas.mp3'; 
 
 function preload() {
-  // 暂时把音乐加载移到点击事件里，防止加载失败卡死画布
+  // 在页面加载时预加载背景音乐，更流畅
+  bgm = loadSound(musicFileName, 
+    () => { console.log("音乐加载成功！"); },
+    () => { console.warn("音乐加载失败！请检查文件名和路径。即便如此，动画仍会正常运行。"); }
+  );
 }
 
 function setup() {
@@ -18,7 +25,6 @@ function setup() {
   for (let i = 0; i < 200; i++) {
     snowflakes.push(new Snowflake(random(width), random(height), random(2, 8), random(0.5, 2.5), random(TWO_PI), random(-0.5, 0.5)));
   }
-
   // 初始化彩球
   ornaments.push(new Ornament(400, 380, color(233, 30, 99)));
   ornaments.push(new Ornament(320, 450, color(244, 67, 54)));
@@ -32,7 +38,7 @@ function setup() {
   ornaments.push(new Ornament(230, 480, color(76, 175, 80)));
   ornaments.push(new Ornament(450, 580, color(0, 150, 136)));
   ornaments.push(new Ornament(580, 560, color(183, 28, 28)));
-
+  
   // 初始化背景光斑
   for (let i = 0; i < 20; i++) {
     bgSparkles.push(new Sparkle(random(100, 700), random(100, 700), random(2, 6), random(TWO_PI)));
@@ -42,35 +48,31 @@ function setup() {
 function draw() {
   background(253, 245, 230); 
   drawBackgroundSparkles();
-
   noFill();
   stroke(240, 230, 210);
   strokeWeight(40);
   circle(width / 2, height / 2, 650);
   noStroke();
-
   fill(230, 220, 200, 100);
   ellipse(400, 710, 500, 40);
-
   drawTrunk();
   drawTree();
   drawFlags();
   drawGarland();
-
   drawOrnaments();
   drawCandyCanes();
   
   // 两组挂件
   drawGingerbread(310, 410, 0); drawStocking(460, 520, 0); drawBells(390, 330, 0);       
   drawGingerbread(240, 500, 2); drawStocking(540, 450, 3); drawBells(450, 260, 2.5);     
-
+  
   // 驯鹿
   push();
   translate(160, 690);
   scale(0.65);
   drawReindeer(0, 0);
   pop();
-
+  
   // 星光粒子
   for (let i = particles.length - 1; i >= 0; i--) {
     particles[i].update();
@@ -79,12 +81,12 @@ function draw() {
       particles.splice(i, 1);
     }
   }
-
+  
   drawSnowflakes();
   drawGifts();
   drawTopper();
-
-  // 提示文字
+  
+  // 提示文字 (增加容错，确保变量存在)
   if (!musicPlaying) {
     fill(150, 120, 100);
     textSize(18);
@@ -99,43 +101,42 @@ function draw() {
 }
 
 function mousePressed() {
-  userStartAudio();
+  // 防止 p5.sound 未加载或出错
+  if (typeof userStartAudio === 'function') {
+    userStartAudio();
+  }
 
   // 1. 播放“叮”声测试音频
-  let osc = new p5.Oscillator('sine');
-  osc.freq(random(800, 1500)); 
-  osc.amp(0.5); 
-  osc.start();
-  osc.stop(0.3); 
+  try {
+    let osc = new p5.Oscillator('sine');
+    osc.freq(random(800, 1500)); 
+    osc.amp(0.5); 
+    osc.start();
+    osc.stop(0.3); 
+  } catch (e) {
+    console.log("Oscillator 播放失败，忽略此提示。");
+  }
 
-  // 2. 点击时加载并播放背景音乐
-  if (!bgm) {
-    console.log("正在尝试加载音乐：" + musicFileName);
-    bgm = loadSound(musicFileName, 
-      () => { 
-        console.log("音乐加载成功！开始循环播放。");
-        bgm.setVolume(0.5);
-        bgm.loop(); 
-        musicPlaying = true;
-      },
-      () => { 
-        console.error("音乐加载失败！请检查文件名和路径。"); 
-      }
-    );
-  } else if (bgm.isLoaded() && !bgm.isPlaying()) {
-    bgm.loop();
-    musicPlaying = true;
+  // 2. 点击时播放背景音乐
+  if (bgm && bgm.isLoaded()) {
+    if (!bgm.isPlaying()) {
+      bgm.setVolume(0.5);
+      bgm.loop(); 
+      musicPlaying = true;
+    }
+  } else {
+    console.log("音频文件尚未加载完成或加载失败。");
   }
 
   // 3. 爆出星光
   for (let i = 0; i < 30; i++) {
     particles.push(new Particle(mouseX, mouseY));
   }
+
   return false;
 }
 
 // ========== 绘图函数和类 ==========
-
 function drawBackgroundSparkles() {
   noStroke();
   for (let s of bgSparkles) {
