@@ -2,21 +2,7 @@ let snowflakes = [];
 let ornaments = [];
 let bgSparkles = [];
 let particles = [];
-let bgm;
-let musicPlaying = false;
-
-// ⚠️ 注意：请确保这句路径是对的。
-// 如果音乐在根目录，请改成 'merry_christmas.mp3'
-// 如果音乐在 data 文件夹里，保持 'data/merry_christmas.mp3'
-let musicFileName = 'merry_christmas.m4a'; 
-
-function preload() {
-  // 在页面加载时预加载背景音乐，更流畅
-  bgm = loadSound(musicFileName, 
-    () => { console.log("音乐加载成功！"); },
-    () => { console.warn("音乐加载失败！请检查文件名和路径。即便如此，动画仍会正常运行。"); }
-  );
-}
+let musicPlaying = false; // 保留这个变量，用于控制文字提示
 
 function setup() {
   createCanvas(800, 800);
@@ -86,7 +72,7 @@ function draw() {
   drawGifts();
   drawTopper();
   
-  // 提示文字 (增加容错，确保变量存在)
+  // 提示文字
   if (!musicPlaying) {
     fill(150, 120, 100);
     textSize(18);
@@ -101,42 +87,14 @@ function draw() {
 }
 
 function mousePressed() {
-  // 防止 p5.sound 未加载或出错
-  if (typeof userStartAudio === 'function') {
-    userStartAudio();
-  }
-
-  // 1. 播放“叮”声测试音频
-  try {
-    let osc = new p5.Oscillator('sine');
-    osc.freq(random(800, 1500)); 
-    osc.amp(0.5); 
-    osc.start();
-    osc.stop(0.3); 
-  } catch (e) {
-    console.log("Oscillator 播放失败，忽略此提示。");
-  }
-
-  // 2. 点击时播放背景音乐
-  if (bgm && bgm.isLoaded()) {
-    if (!bgm.isPlaying()) {
-      bgm.setVolume(0.5);
-      bgm.loop(); 
-      musicPlaying = true;
-    }
-  } else {
-    console.log("音频文件尚未加载完成或加载失败。");
-  }
-
-  // 3. 爆出星光
+  // 暂时只保留点击爆出星光的效果，去掉音频加载
   for (let i = 0; i < 30; i++) {
     particles.push(new Particle(mouseX, mouseY));
   }
-
   return false;
 }
 
-// ========== 绘图函数和类 ==========
+// ========== 绘图函数部分 (完整保留) ==========
 function drawBackgroundSparkles() {
   noStroke();
   for (let s of bgSparkles) {
