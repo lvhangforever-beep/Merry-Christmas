@@ -8,7 +8,7 @@ let musicPlaying = false;
 // ⚠️ 路径说明：
 // 除非你确定你的音乐文件叫这个名字且放在 data 文件夹里，否则音频肯定报错。
 // 我们先保证画面和动画能跑，音频报错就让它报错，不影响画面。
-let musicFileName = 'data/merry_christmas.mp3'; 
+let musicFileName = 'merry_christmas.m4a'; 
 
 function setup() {
   createCanvas(800, 800);
